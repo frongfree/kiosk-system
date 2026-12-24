@@ -75,18 +75,30 @@ fun SenderScreen() {
                 newList.add(newItem)
                 receivers = newList
                 selectedReceiver = newItem
-                statusMessage = "Added & Selected Receiver: $ip"
+                statusMessage = "Connected: $ip"
             } else if (receivers.any { it.ip == ip }) {
                 selectedReceiver = receivers.first { it.ip == ip }
-                statusMessage = "Selected existing Receiver: $ip"
+                statusMessage = "Selected: $ip"
             }
         }
+    }
+
+    fun triggerScan() {
+        val options = ScanOptions().apply {
+            setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+            setPrompt("Scan Receiver QR Code")
+            setCameraId(0)
+            setBeepEnabled(true)
+            setOrientationLocked(true)
+            setBarcodeImageEnabled(false)
+        }
+        qrScanLauncher.launch(options)
     }
 
     fun sendPayload(commandType: String = contentType) {
         val target = selectedReceiver
         if (target == null) {
-            statusMessage = "Please select or scan a receiver first!"
+            statusMessage = "Please scan a receiver first!"
             return
         }
         isSending = true
@@ -95,7 +107,7 @@ fun SenderScreen() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val socket = Socket()
-                socket.connect(InetSocketAddress(target.ip, 8888), 3000)
+                socket.connect(InetSocketAddress(target.ip, 8888), 2500)
                 val output = DataOutputStream(socket.getOutputStream())
                 val input = DataInputStream(socket.getInputStream())
 
@@ -141,22 +153,23 @@ fun SenderScreen() {
                     isSending = false
                     if (response == "ACK_OK") {
                         if (commandType == "RESET") {
-                            // Remove receiver from list after successful reset
+                            // Clear Sender cache / state for this receiver
                             val updatedList = receivers.filter { it.ip != target.ip }
                             receivers = updatedList
                             selectedReceiver = updatedList.firstOrNull()
-                            statusMessage = "Receiver reset & removed from list."
+                            selectedFileUri = null
+                            statusMessage = "Receiver reset & cleared from Sender list."
                         } else {
                             statusMessage = "Success! Data sent and confirmed."
                         }
                     } else {
-                        statusMessage = "Failed: ACK not received properly."
+                        statusMessage = "Failed: ACK not received."
                     }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     isSending = false
-                    statusMessage = "Error: ${e.localizedMessage}"
+                    statusMessage = "Connection Refused / Timeout. Check Receiver."
                 }
             }
         }
@@ -172,26 +185,30 @@ fun SenderScreen() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            // Fast Scan Banner & Receiver List
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("Receivers (${receivers.size})", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Button(onClick = {
-                    val options = ScanOptions().apply {
-                        setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-                        setPrompt("Scan Receiver QR Code (Portrait)")
-                        setCameraId(0)
-                        setBeepEnabled(true)
-                        setOrientationLocked(true)
-                    }
-                    qrScanLauncher.launch(options)
-                }) {
-                    Text("📷 SCAN QR")
+                Button(
+                    onClick = { triggerScan() },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                ) {
+                    Text("⚡ FAST SCAN QR", fontWeight = FontWeight.Bold)
                 }
             }
 
             if (receivers.isEmpty()) {
-                Text("No receivers added. Tap 'Scan QR' to add receivers.", color = Color.Gray, fontSize = 13.sp)
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { triggerScan() },
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    Box(modifier = Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) {
+                        Text("Tap here or 'FAST SCAN QR' to connect receiver", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
+                    }
+                }
             } else {
-                LazyColumn(modifier = Modifier.height(110.dp)) {
+                LazyColumn(modifier = Modifier.height(100.dp)) {
                     items(receivers) { rec ->
                         val isSelected = selectedReceiver == rec
                         Card(
@@ -210,7 +227,7 @@ fun SenderScreen() {
                             ) {
                                 Text(text = "${rec.name} (${rec.ip})", fontWeight = FontWeight.Medium, fontSize = 14.sp)
                                 if (isSelected) {
-                                    Text("SELECTED", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text("ACTIVE", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 }
                             }
                         }

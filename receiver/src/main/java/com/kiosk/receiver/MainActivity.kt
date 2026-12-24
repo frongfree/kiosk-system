@@ -120,13 +120,9 @@ class MainActivity : ComponentActivity() {
 
             // If command is RESET / STOP
             if (type == "RESET") {
-                // Clear cache files
                 try {
-                    File(cacheDir, "metadata.txt").delete()
-                    File(cacheDir, "current_media.jpg").delete()
-                    File(cacheDir, "current_media.mp4").delete()
-                    File(cacheDir, "current_media.mp3").delete()
-                    File(cacheDir, "current_media.dat").delete()
+                    // Clear all cache files
+                    cacheDir.listFiles()?.forEach { it.delete() }
                 } catch (_: Exception) {}
 
                 withContext(Dispatchers.Main) {
