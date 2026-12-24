@@ -140,7 +140,15 @@ fun SenderScreen() {
                 withContext(Dispatchers.Main) {
                     isSending = false
                     if (response == "ACK_OK") {
-                        statusMessage = if (commandType == "RESET") "Reset command sent successfully!" else "Success! Data sent and confirmed."
+                        if (commandType == "RESET") {
+                            // Remove receiver from list after successful reset
+                            val updatedList = receivers.filter { it.ip != target.ip }
+                            receivers = updatedList
+                            selectedReceiver = updatedList.firstOrNull()
+                            statusMessage = "Receiver reset & removed from list."
+                        } else {
+                            statusMessage = "Success! Data sent and confirmed."
+                        }
                     } else {
                         statusMessage = "Failed: ACK not received properly."
                     }
@@ -164,7 +172,6 @@ fun SenderScreen() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Section 1: Receivers List & QR Scan
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("Receivers (${receivers.size})", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Button(onClick = {
@@ -173,7 +180,7 @@ fun SenderScreen() {
                         setPrompt("Scan Receiver QR Code (Portrait)")
                         setCameraId(0)
                         setBeepEnabled(true)
-                        setOrientationLocked(true) // Locked Portrait
+                        setOrientationLocked(true)
                     }
                     qrScanLauncher.launch(options)
                 }) {
@@ -213,7 +220,6 @@ fun SenderScreen() {
 
             HorizontalDivider()
 
-            // Section 2: Content Type Selection
             Text("Select Content Type", fontWeight = FontWeight.Bold, fontSize = 16.sp)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("TEXT", "IMAGE", "VIDEO", "AUDIO").forEach { type ->
@@ -229,7 +235,6 @@ fun SenderScreen() {
                 }
             }
 
-            // Section 3: Content Inputs
             when (contentType) {
                 "TEXT" -> {
                     OutlinedTextField(
