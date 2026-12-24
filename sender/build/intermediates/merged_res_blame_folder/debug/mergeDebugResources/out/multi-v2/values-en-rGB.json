@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.kiosk.sender-mergeDebugResources-41:/values-en-rGB/values-en-rGB.xml",
+            "outputFile": "com.kiosk.sender-mergeDebugResources-42:/values-en-rGB/values-en-rGB.xml",
             "map": [
                 {
                     "source": "/home/teddy/.gradle/caches/transforms-4/6882bccadd010629ff0a1ec3880068e4/transformed/foundation-release/res/values-en-rGB/values-en-rGB.xml",

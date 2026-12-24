@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.kiosk.sender-mergeDebugResources-41:/values-en-rCA/values-en-rCA.xml",
+            "outputFile": "com.kiosk.sender-mergeDebugResources-42:/values-en-rCA/values-en-rCA.xml",
             "map": [
                 {
                     "source": "/home/teddy/.gradle/caches/transforms-4/6882bccadd010629ff0a1ec3880068e4/transformed/foundation-release/res/values-en-rCA/values-en-rCA.xml",

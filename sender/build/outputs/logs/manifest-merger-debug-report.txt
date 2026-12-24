@@ -47,6 +47,7 @@ MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/teddy/.grad
 MERGED from [androidx.startup:startup-runtime:1.1.1] /home/teddy/.gradle/caches/transforms-4/705c330e03d4e2fcb62a924d14782115/transformed/startup-runtime-1.1.1/AndroidManifest.xml:17:1-33:12
 MERGED from [androidx.tracing:tracing:1.0.0] /home/teddy/.gradle/caches/transforms-4/3cd12336f22dc1b12fb756d64dc91d51/transformed/tracing-1.0.0/AndroidManifest.xml:17:1-24:12
 MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/teddy/.gradle/caches/transforms-4/35b3db2516afa50d8f7eeea7a2525269/transformed/core-runtime-2.2.0/AndroidManifest.xml:17:1-22:12
+MERGED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:17:1-56:12
 	package
 		INJECTED from /home/teddy/Desktop/kiosk-system/sender/src/main/AndroidManifest.xml
 	android:versionName
@@ -104,6 +105,8 @@ MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/teddy/.grad
 MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/teddy/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:23:5-53:19
 MERGED from [androidx.startup:startup-runtime:1.1.1] /home/teddy/.gradle/caches/transforms-4/705c330e03d4e2fcb62a924d14782115/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
 MERGED from [androidx.startup:startup-runtime:1.1.1] /home/teddy/.gradle/caches/transforms-4/705c330e03d4e2fcb62a924d14782115/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
+MERGED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:46:5-54:19
+MERGED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:46:5-54:19
 	android:extractNativeLibs
 		INJECTED from /home/teddy/Desktop/kiosk-system/sender/src/main/AndroidManifest.xml
 	android:appComponentFactory
@@ -228,6 +231,8 @@ MERGED from [androidx.tracing:tracing:1.0.0] /home/teddy/.gradle/caches/transfor
 MERGED from [androidx.tracing:tracing:1.0.0] /home/teddy/.gradle/caches/transforms-4/3cd12336f22dc1b12fb756d64dc91d51/transformed/tracing-1.0.0/AndroidManifest.xml:20:5-22:41
 MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/teddy/.gradle/caches/transforms-4/35b3db2516afa50d8f7eeea7a2525269/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
 MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/teddy/.gradle/caches/transforms-4/35b3db2516afa50d8f7eeea7a2525269/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:20:5-44
+MERGED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:20:5-44
 	android:targetSdkVersion
 		INJECTED from /home/teddy/Desktop/kiosk-system/sender/src/main/AndroidManifest.xml
 	android:minSdkVersion
@@ -322,3 +327,57 @@ action#androidx.profileinstaller.action.BENCHMARK_OPERATION
 ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/teddy/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
 	android:name
 		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/teddy/.gradle/caches/transforms-4/4e16cc280eaa0a1f5277c41379c36ea2/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+uses-permission#android.permission.CAMERA
+ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:22:5-65
+	android:name
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:22:22-62
+uses-feature#android.hardware.camera
+ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:25:5-27:36
+	android:required
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:27:9-33
+	android:name
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:26:9-47
+uses-feature#android.hardware.camera.front
+ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:28:5-30:36
+	android:required
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:30:9-33
+	android:name
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:29:9-53
+uses-feature#android.hardware.camera.autofocus
+ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:33:5-35:36
+	android:required
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:35:9-33
+	android:name
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:34:9-57
+uses-feature#android.hardware.camera.flash
+ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:36:5-38:36
+	android:required
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:38:9-33
+	android:name
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:37:9-53
+uses-feature#android.hardware.screen.landscape
+ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:39:5-41:36
+	android:required
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:41:9-33
+	android:name
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:40:9-57
+uses-feature#android.hardware.wifi
+ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:42:5-44:36
+	android:required
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:44:9-33
+	android:name
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:43:9-45
+activity#com.journeyapps.barcodescanner.CaptureActivity
+ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:47:9-53:63
+	android:screenOrientation
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:50:13-56
+	android:clearTaskOnLaunch
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:49:13-45
+	android:stateNotNeeded
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:51:13-42
+	android:windowSoftInputMode
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:53:13-60
+	android:theme
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:52:13-54
+	android:name
+		ADDED from [com.journeyapps:zxing-android-embedded:4.3.0] /home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/AndroidManifest.xml:48:13-74

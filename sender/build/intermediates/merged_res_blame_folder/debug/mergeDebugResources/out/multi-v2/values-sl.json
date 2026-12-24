@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.kiosk.sender-mergeDebugResources-41:/values-sl/values-sl.xml",
+            "outputFile": "com.kiosk.sender-mergeDebugResources-42:/values-sl/values-sl.xml",
             "map": [
                 {
                     "source": "/home/teddy/.gradle/caches/transforms-4/6882bccadd010629ff0a1ec3880068e4/transformed/foundation-release/res/values-sl/values-sl.xml",
@@ -35,6 +35,23 @@
                         "startOffsets": "105,202,304,402,506,609,711,8211",
                         "endColumns": "96,101,97,103,102,101,116,100",
                         "endOffsets": "197,299,397,501,604,706,823,8307"
+                    }
+                },
+                {
+                    "source": "/home/teddy/.gradle/caches/transforms-4/0764679ae1cda861134ab1aba9279136/transformed/zxing-android-embedded-4.3.0/res/values-sl/values-sl.xml",
+                    "from": {
+                        "startLines": "2,3,4,5",
+                        "startColumns": "4,4,4,4",
+                        "startOffsets": "55,114,165,318",
+                        "endColumns": "58,50,152,99",
+                        "endOffsets": "109,160,313,413"
+                    },
+                    "to": {
+                        "startLines": "85,86,87,88",
+                        "startColumns": "4,4,4,4",
+                        "startOffsets": "8762,8821,8872,9025",
+                        "endColumns": "58,50,152,99",
+                        "endOffsets": "8816,8867,9020,9120"
                     }
                 },
                 {

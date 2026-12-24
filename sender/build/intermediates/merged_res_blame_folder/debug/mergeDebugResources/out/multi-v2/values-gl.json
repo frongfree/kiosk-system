@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.kiosk.sender-mergeDebugResources-41:/values-gl/values-gl.xml",
+            "outputFile": "com.kiosk.sender-mergeDebugResources-42:/values-gl/values-gl.xml",
             "map": [
                 {
                     "source": "/home/teddy/.gradle/caches/transforms-4/8e0a0bff2d388b6446750efdf4a5758f/transformed/core-1.13.1/res/values-gl/values-gl.xml",

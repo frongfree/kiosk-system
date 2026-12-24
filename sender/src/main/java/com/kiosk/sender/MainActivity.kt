@@ -8,10 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,9 +18,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.*
 import java.io.*
-import java.net.*
+import java.net.InetSocketAddress
+import java.net.Socket
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,15 +41,11 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-data class ReceiverDevice(val ip: String, val name: String)
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SenderScreen() {
     val context = LocalContext.current
-    var devices by remember { mutableStateOf(listOf<ReceiverDevice>()) }
-    var selectedDevice by remember { mutableStateOf<ReceiverDevice?>(null) }
-    var isScanning by remember { mutableStateOf(false) }
+    var receiverIp by remember { mutableStateOf("") }
 
     var contentType by remember { mutableStateOf("TEXT") } // TEXT, IMAGE, VIDEO, AUDIO
     var textContent by remember { mutableStateOf("สวัสดี Kiosk System") }
@@ -64,62 +60,25 @@ fun SenderScreen() {
         if (uri != null) selectedFileUri = uri
     }
 
-    fun scanDevices() {
-        isScanning = true
-        devices = emptyList()
-        statusMessage = "Scanning LAN for Kiosk Receivers..."
-        CoroutineScope(Dispatchers.IO).launch {
-            val found = mutableListOf<ReceiverDevice>()
-            try {
-                val socket = DatagramSocket().apply {
-                    broadcast = true
-                    soTimeout = 2000
-                }
-                val data = "DISCOVER_KIOSK_REQUEST".toByteArray()
-                val packet = DatagramPacket(data, data.size, InetAddress.getByName("255.255.255.255"), 8889)
-                socket.send(packet)
-
-                val buffer = ByteArray(256)
-                val respPacket = DatagramPacket(buffer, buffer.size)
-                val startTime = System.currentTimeMillis()
-                while (System.currentTimeMillis() - startTime < 2000) {
-                    try {
-                        socket.receive(respPacket)
-                        val msg = String(respPacket.data, 0, respPacket.length)
-                        if (msg.startsWith("KIOSK_ACK")) {
-                            val name = msg.substringAfter(":")
-                            val ip = respPacket.address.hostAddress ?: ""
-                            if (ip.isNotEmpty() && found.none { it.ip == ip }) {
-                                found.add(ReceiverDevice(ip, name))
-                            }
-                        }
-                    } catch (_: SocketTimeoutException) {}
-                }
-                socket.close()
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-            withContext(Dispatchers.Main) {
-                devices = found
-                isScanning = false
-                statusMessage = if (found.isNotEmpty()) "Found ${found.size} receiver(s)" else "No receivers found via UDP"
-            }
+    val qrScanLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
+        if (result.contents != null) {
+            receiverIp = result.contents
+            statusMessage = "Connected to Receiver IP: $receiverIp"
         }
     }
 
     fun sendPayload() {
-        val dev = selectedDevice
-        if (dev == null) {
-            statusMessage = "Please select a receiver first!"
+        if (receiverIp.isBlank()) {
+            statusMessage = "Please scan Receiver QR code first!"
             return
         }
         isSending = true
-        statusMessage = "Connecting & sending chunks..."
+        statusMessage = "Connecting to $receiverIp:8888..."
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val socket = Socket()
-                socket.connect(InetSocketAddress(dev.ip, 8888), 3000)
+                socket.connect(InetSocketAddress(receiverIp.trim(), 8888), 3000)
                 val output = DataOutputStream(socket.getOutputStream())
                 val input = DataInputStream(socket.getInputStream())
 
@@ -179,7 +138,7 @@ fun SenderScreen() {
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Kiosk Sender Control") }) }
+        topBar = { TopAppBar(title = { Text("Kiosk Sender (QR Connect)") }) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -188,40 +147,34 @@ fun SenderScreen() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Receiver Devices", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Button(onClick = { scanDevices() }, enabled = !isScanning) {
-                    Text(if (isScanning) "Scanning..." else "Scan LAN")
-                }
-            }
-
-            if (devices.isEmpty()) {
-                Text("No devices found. Ensure both are on the same Wi-Fi.", color = Color.Gray, fontSize = 14.sp)
-            } else {
-                LazyColumn(modifier = Modifier.height(100.dp)) {
-                    items(devices) { dev ->
-                        val isSelected = selectedDevice == dev
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp)
-                                .clickable { selectedDevice = dev },
-                            colors = CardDefaults.cardColors(
-                                containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
-                            )
-                        ) {
-                            Text(text = "${dev.name} (${dev.ip})", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.Medium)
+            // Section 1: QR Scan Connection
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Receiver Target IP", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(if (receiverIp.isBlank()) "Not Connected" else receiverIp, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(onClick = {
+                        val options = ScanOptions().apply {
+                            setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                            setPrompt("Scan Receiver QR Code")
+                            setCameraId(0)
+                            setBeepEnabled(true)
+                            setOrientationLocked(false)
                         }
+                        qrScanLauncher.launch(options)
+                    }, modifier = Modifier.fillMaxWidth()) {
+                        Text("📷 SCAN RECEIVER QR CODE")
                     }
                 }
             }
 
-            selectedDevice?.let {
-                Text("Selected: ${it.name} [${it.ip}]", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-            }
+            HorizontalDivider()
 
-            Divider()
-
+            // Section 2: Content Type Selection
             Text("Select Content Type", fontWeight = FontWeight.Bold, fontSize = 18.sp)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("TEXT", "IMAGE", "VIDEO", "AUDIO").forEach { type ->
@@ -237,6 +190,7 @@ fun SenderScreen() {
                 }
             }
 
+            // Section 3: Content Inputs
             when (contentType) {
                 "TEXT" -> {
                     OutlinedTextField(
