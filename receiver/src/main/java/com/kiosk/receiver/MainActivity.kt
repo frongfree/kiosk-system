@@ -118,6 +118,27 @@ class MainActivity : ComponentActivity() {
             val totalChunks = input.readInt()
             input.readLong()
 
+            // If command is RESET / STOP
+            if (type == "RESET") {
+                // Clear cache files
+                try {
+                    File(cacheDir, "metadata.txt").delete()
+                    File(cacheDir, "current_media.jpg").delete()
+                    File(cacheDir, "current_media.mp4").delete()
+                    File(cacheDir, "current_media.mp3").delete()
+                    File(cacheDir, "current_media.dat").delete()
+                } catch (_: Exception) {}
+
+                withContext(Dispatchers.Main) {
+                    currentContent = null
+                }
+
+                output.writeUTF("ACK_OK")
+                output.flush()
+                socket.close()
+                return
+            }
+
             val tempFile = File(cacheDir, "incoming.tmp")
             val fos = FileOutputStream(tempFile)
 
@@ -190,7 +211,6 @@ data class DisplayContent(
 @Composable
 fun ReceiverMainScreen(content: DisplayContent?, ip: String) {
     if (content == null) {
-        // Show QR code for easy connection
         Box(
             modifier = Modifier
                 .fillMaxSize()

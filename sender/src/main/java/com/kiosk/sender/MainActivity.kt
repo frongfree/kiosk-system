@@ -8,7 +8,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -41,13 +44,16 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+data class ReceiverItem(val ip: String, var name: String = "Receiver")
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SenderScreen() {
     val context = LocalContext.current
-    var receiverIp by remember { mutableStateOf("") }
+    var receivers by remember { mutableStateOf(listOf<ReceiverItem>()) }
+    var selectedReceiver by remember { mutableStateOf<ReceiverItem?>(null) }
 
-    var contentType by remember { mutableStateOf("TEXT") } // TEXT, IMAGE, VIDEO, AUDIO
+    var contentType by remember { mutableStateOf("TEXT") } // TEXT, IMAGE, VIDEO, AUDIO, RESET
     var textContent by remember { mutableStateOf("สวัสดี Kiosk System") }
     var bgHex by remember { mutableStateOf("#000000") }
     var fgHex by remember { mutableStateOf("#FFFFFF") }
@@ -62,34 +68,45 @@ fun SenderScreen() {
 
     val qrScanLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
         if (result.contents != null) {
-            receiverIp = result.contents
-            statusMessage = "Connected to Receiver IP: $receiverIp"
+            val ip = result.contents.trim()
+            if (ip.isNotEmpty() && receivers.none { it.ip == ip }) {
+                val newList = receivers.toMutableList()
+                val newItem = ReceiverItem(ip, "Receiver #${newList.size + 1}")
+                newList.add(newItem)
+                receivers = newList
+                selectedReceiver = newItem
+                statusMessage = "Added & Selected Receiver: $ip"
+            } else if (receivers.any { it.ip == ip }) {
+                selectedReceiver = receivers.first { it.ip == ip }
+                statusMessage = "Selected existing Receiver: $ip"
+            }
         }
     }
 
-    fun sendPayload() {
-        if (receiverIp.isBlank()) {
-            statusMessage = "Please scan Receiver QR code first!"
+    fun sendPayload(commandType: String = contentType) {
+        val target = selectedReceiver
+        if (target == null) {
+            statusMessage = "Please select or scan a receiver first!"
             return
         }
         isSending = true
-        statusMessage = "Connecting to $receiverIp:8888..."
+        statusMessage = "Connecting to ${target.ip}:8888..."
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val socket = Socket()
-                socket.connect(InetSocketAddress(receiverIp.trim(), 8888), 3000)
+                socket.connect(InetSocketAddress(target.ip, 8888), 3000)
                 val output = DataOutputStream(socket.getOutputStream())
                 val input = DataInputStream(socket.getInputStream())
 
                 output.writeInt(0x4B494F53) // "KIOS"
-                output.writeUTF(contentType)
+                output.writeUTF(commandType)
                 output.writeInt(android.graphics.Color.parseColor(bgHex))
                 output.writeInt(android.graphics.Color.parseColor(fgHex))
                 output.writeUTF(textContent)
 
                 val bytesToSend: ByteArray
-                if (contentType == "TEXT") {
+                if (commandType == "TEXT" || commandType == "RESET") {
                     bytesToSend = ByteArray(0)
                 } else {
                     val uri = selectedFileUri
@@ -123,7 +140,7 @@ fun SenderScreen() {
                 withContext(Dispatchers.Main) {
                     isSending = false
                     if (response == "ACK_OK") {
-                        statusMessage = "Success! Data sent and confirmed."
+                        statusMessage = if (commandType == "RESET") "Reset command sent successfully!" else "Success! Data sent and confirmed."
                     } else {
                         statusMessage = "Failed: ACK not received properly."
                     }
@@ -138,36 +155,58 @@ fun SenderScreen() {
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Kiosk Sender (QR Connect)") }) }
+        topBar = { TopAppBar(title = { Text("Kiosk Multi-Receiver Sender") }) }
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Section 1: QR Scan Connection
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Receiver Target IP", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(if (receiverIp.isBlank()) "Not Connected" else receiverIp, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Button(onClick = {
-                        val options = ScanOptions().apply {
-                            setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-                            setPrompt("Scan Receiver QR Code")
-                            setCameraId(0)
-                            setBeepEnabled(true)
-                            setOrientationLocked(false)
+            // Section 1: Receivers List & QR Scan
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Receivers (${receivers.size})", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Button(onClick = {
+                    val options = ScanOptions().apply {
+                        setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                        setPrompt("Scan Receiver QR Code (Portrait)")
+                        setCameraId(0)
+                        setBeepEnabled(true)
+                        setOrientationLocked(true) // Locked Portrait
+                    }
+                    qrScanLauncher.launch(options)
+                }) {
+                    Text("📷 SCAN QR")
+                }
+            }
+
+            if (receivers.isEmpty()) {
+                Text("No receivers added. Tap 'Scan QR' to add receivers.", color = Color.Gray, fontSize = 13.sp)
+            } else {
+                LazyColumn(modifier = Modifier.height(110.dp)) {
+                    items(receivers) { rec ->
+                        val isSelected = selectedReceiver == rec
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 2.dp)
+                                .clickable { selectedReceiver = rec },
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(10.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(text = "${rec.name} (${rec.ip})", fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                                if (isSelected) {
+                                    Text("SELECTED", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                }
+                            }
                         }
-                        qrScanLauncher.launch(options)
-                    }, modifier = Modifier.fillMaxWidth()) {
-                        Text("📷 SCAN RECEIVER QR CODE")
                     }
                 }
             }
@@ -175,8 +214,8 @@ fun SenderScreen() {
             HorizontalDivider()
 
             // Section 2: Content Type Selection
-            Text("Select Content Type", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Select Content Type", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("TEXT", "IMAGE", "VIDEO", "AUDIO").forEach { type ->
                     Button(
                         onClick = { contentType = type },
@@ -185,7 +224,7 @@ fun SenderScreen() {
                         ),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text(type, fontSize = 12.sp)
+                        Text(type, fontSize = 11.sp)
                     }
                 }
             }
@@ -200,7 +239,7 @@ fun SenderScreen() {
                         modifier = Modifier.fillMaxWidth()
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(value = bgHex, onValueChange = { bgHex = it }, label = { Text("Background Hex (#000000)") }, modifier = Modifier.weight(1f))
+                        OutlinedTextField(value = bgHex, onValueChange = { bgHex = it }, label = { Text("Bg Hex (#000000)") }, modifier = Modifier.weight(1f))
                         OutlinedTextField(value = fgHex, onValueChange = { fgHex = it }, label = { Text("Text Hex (#FFFFFF)") }, modifier = Modifier.weight(1f))
                     }
                 }
@@ -227,14 +266,24 @@ fun SenderScreen() {
 
             Spacer(modifier = Modifier.weight(1f))
 
-            Text("Status: $statusMessage", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
+            Text("Status: $statusMessage", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
 
-            Button(
-                onClick = { sendPayload() },
-                enabled = !isSending,
-                modifier = Modifier.fillMaxWidth().height(50.dp)
-            ) {
-                Text(if (isSending) "Sending Chunks..." else "PUSH TO KIOSK RECEIVER", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { sendPayload("RESET") },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier.weight(1f).height(48.dp)
+                ) {
+                    Text("STOP / RESET", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
+
+                Button(
+                    onClick = { sendPayload(contentType) },
+                    enabled = !isSending,
+                    modifier = Modifier.weight(1.5f).height(48.dp)
+                ) {
+                    Text(if (isSending) "Sending..." else "PUSH TO TARGET", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
     }
